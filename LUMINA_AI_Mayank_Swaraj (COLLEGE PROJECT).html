@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>LUMINA AI · Mayank Swaraj</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --bg-deep:     #0d0d1a;
+      --bg-mid:      #141428;
+      --bg-panel:    #1a1a30;
+      --bg-input:    #20203a;
+      --border:      rgba(120, 100, 220, 0.25);
+      --border-hi:   rgba(160, 130, 255, 0.5);
+      --accent:      #7c5cfc;
+      --accent-hi:   #a07eff;
+      --accent-glow: rgba(124, 92, 252, 0.35);
+      --user-bubble: #5a3de8;
+      --text-main:   #e8e0ff;
+      --text-dim:    #8880aa;
+      --text-faint:  #4a4870;
+      --gold:        #f0c060;
+      --green:       #22c55e;
+      --red:         #ef4444;
+    }
+
+    body {
+      background: var(--bg-deep);
+      font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1rem;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       SPLASH SCREEN
+    ═══════════════════════════════════════ */
+    #splashScreen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-deep);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      gap: 0;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+    #splashScreen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* animated bg orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.18;
+      animation: driftOrb 10s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 400px; height: 400px; background: #7c5cfc; top: -100px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 300px; height: 300px; background: #3060ff; bottom: -80px; right: -80px; animation-delay: 3s; }
+    .orb3 { width: 200px; height: 200px; background: #a07eff; top: 40%; right: 10%; animation-delay: 6s; }
+    @keyframes driftOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to   { transform: translate(30px, 20px) scale(1.08); }
+    }
+
+    .splash-inner {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .splash-logo {
+      font-size: 5rem;
+      line-height: 1;
+      margin-bottom: 1.4rem;
+      animation: floatLogo 3s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px rgba(124,92,252,0.6));
+    }
+    @keyframes floatLogo {
+      0%,100% { transform: translateY(0); }
+      50%      { transform: translateY(-10px); }
+    }
+
+    .splash-title {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      line-height: 1;
+      background: linear-gradient(135deg, #c0a0ff 0%, #7c5cfc 40%, #60b0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.4rem;
+    }
+
+    .splash-tagline {
+      font-size: 0.9rem;
+      color: var(--text-dim);
+      letter-spacing: 0.06em;
+      margin-bottom: 2.4rem;
+    }
+
+    .splash-features {
+      display: flex;
+      gap: 0.8rem;
+      margin-bottom: 2.8rem;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .feat-chip {
+      background: rgba(124,92,252,0.12);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      padding: 0.35rem 0.9rem;
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .splash-enter-btn {
+      background: linear-gradient(135deg, #7c5cfc, #5a3de8);
+      border: none;
+      border-radius: 3rem;
+      padding: 0.9rem 3rem;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      box-shadow: 0 8px 32px rgba(124,92,252,0.45);
+      transition: transform 0.15s, box-shadow 0.15s;
+      margin-bottom: 2rem;
+    }
+    .splash-enter-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 40px rgba(124,92,252,0.6);
+    }
+    .splash-enter-btn:active { transform: scale(0.97); }
+
+    .splash-credit {
+      font-size: 0.62rem;
+      color: var(--text-faint);
+      letter-spacing: 0.04em;
+      line-height: 1.8;
+    }
+    .splash-credit strong {
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+
+    /* loading bar under button */
+    .splash-loader {
+      width: 180px;
+      height: 2px;
+      background: var(--bg-input);
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: -1.4rem;
+      margin-bottom: 2rem;
+      display: none;
+    }
+    .splash-loader-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #7c5cfc, #a07eff);
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* ═══════════════════════════════════════
+       MAIN APP
+    ═══════════════════════════════════════ */
+    .app {
+      max-width: 620px;
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 2rem;
+      box-shadow: 0 0 60px rgba(124,92,252,0.12), 0 30px 60px rgba(0,0,0,0.5);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 92vh;
+      max-height: 780px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.5s ease 0.1s, transform 0.5s ease 0.1s;
+      pointer-events: none;
+    }
+    .app.visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: all;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      background: linear-gradient(160deg, #1e1840 0%, #140f2e 100%);
+      padding: 1.2rem 1.2rem 1rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+    .avatar-wrap { position: relative; flex-shrink: 0; }
+    .avatar-emoji {
+      font-size: 3.2rem;
+      line-height: 1;
+      filter: drop-shadow(0 4px 12px var(--accent-glow));
+      display: block;
+    }
+    .avatar-dot {
+      position: absolute;
+      bottom: 2px; right: 2px;
+      width: 13px; height: 13px;
+      background: var(--green);
+      border-radius: 50%;
+      border: 2px solid var(--bg-mid);
+    }
+    .avatar-dot.thinking { background: var(--gold); animation: pulse 0.8s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+    .header-info { flex: 1; }
+    .lumina-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-main);
+      letter-spacing: 0.04em;
+    }
+    .lumina-name span {
+      background: linear-gradient(90deg, #a07eff, #60c0ff);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .lumina-sub { font-size: 0.68rem; color: var(--text-dim); margin-top: 2px; }
+
+    .model-badge {
+      font-size: 0.6rem;
+      background: rgba(124,92,252,0.2);
+      border: 1px solid var(--border-hi);
+      color: var(--accent-hi);
+      padding: 0.2rem 0.6rem;
+      border-radius: 2rem;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      cursor: pointer;
+      outline: none;
+      appearance: none;
+      -webkit-appearance: none;
+      max-width: 120px;
+    }
+    .model-badge option { background: #1a1a30; color: #e8e0ff; font-size: 0.75rem; }
+
+    /* ── CHAT ── */
+    .chat {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      background: var(--bg-mid);
+      scrollbar-width: thin;
+      scrollbar-color: var(--text-faint) transparent;
+    }
+    .chat::-webkit-scrollbar { width: 4px; }
+    .chat::-webkit-scrollbar-thumb { background: var(--text-faint); border-radius: 4px; }
+
+    .msg { display: flex; flex-direction: column; max-width: 82%; animation: fadeUp 0.18s ease; }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+    .msg.user { align-self: flex-end; }
+    .msg.ai   { align-self: flex-start; }
+
+    .bubble {
+      padding: 0.65rem 1rem;
+      border-radius: 1.4rem;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+    .user .bubble { background: var(--user-bubble); color: #fff; border-bottom-right-radius: 0.3rem; }
+    .ai .bubble   { background: var(--bg-panel); color: var(--text-main); border: 1px solid var(--border); border-bottom-left-radius: 0.3rem; }
+
+    .img-preview { max-width: 200px; border-radius: 1rem; display: block; }
+    .ts { font-size: 0.58rem; color: var(--text-faint); margin-top: 3px; padding: 0 4px; }
+    .msg.user .ts { text-align: right; }
+
+    .thinking-bubble { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 7px; height: 7px; background: var(--accent-hi); border-radius: 50%; animation: bounce 1.2s infinite; }
+    .dot:nth-child(2){ animation-delay: 0.2s; }
+    .dot:nth-child(3){ animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-6px)} }
+
+    /* ── INPUT PANEL ── */
+    .input-panel {
+      padding: 0.8rem 1rem 0.9rem;
+      background: var(--bg-panel);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .input-row { display: flex; gap: 8px; align-items: flex-end; }
+    .input-wrap {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: flex-end;
+      padding: 0.3rem 0.5rem;
+      transition: border-color 0.15s;
+    }
+    .input-wrap:focus-within { border-color: var(--border-hi); }
+    .input-wrap textarea {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      outline: none;
+      resize: none;
+      padding: 0.5rem 0.4rem;
+      line-height: 1.4;
+      max-height: 120px;
+      min-height: 38px;
+      font-family: inherit;
+      overflow-y: auto;
+    }
+    .input-wrap textarea::placeholder { color: var(--text-dim); }
+
+    .icon-btn {
+      background: none; border: none; font-size: 1.2rem; cursor: pointer;
+      padding: 0.35rem; border-radius: 50%; color: var(--text-dim);
+      transition: background 0.1s, color 0.1s; line-height: 1; flex-shrink: 0;
+    }
+    .icon-btn:hover { background: rgba(255,255,255,0.07); color: var(--text-main); }
+
+    .send-btn {
+      background: var(--accent); border: none; border-radius: 50%;
+      width: 42px; height: 42px; color: #fff; font-size: 1.1rem;
+      cursor: pointer; flex-shrink: 0;
+      transition: background 0.15s, transform 0.1s;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .send-btn:hover { background: var(--accent-hi); }
+    .send-btn:active { transform: scale(0.93); }
+    .send-btn:disabled { background: var(--text-faint); cursor: not-allowed; }
+
+    .action-bar { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .act-btn {
+      background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 2rem; padding: 0.35rem 0.9rem; font-size: 0.68rem;
+      color: var(--text-dim); cursor: pointer;
+      display: inline-flex; align-items: center; gap: 4px;
+      transition: border-color 0.1s, color 0.1s;
+    }
+    .act-btn:hover { border-color: var(--border-hi); color: var(--text-main); }
+    .act-btn.active { background: rgba(239,68,68,0.15); border-color: var(--red); color: var(--red); }
+
+    .api-bar { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; }
+    .api-input {
+      flex: 1; background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: 1rem; padding: 0.4rem 0.8rem; font-size: 0.72rem;
+      color: var(--text-main); outline: none; font-family: monospace;
+    }
+    .api-input::placeholder { color: var(--text-faint); }
+    .api-input:focus { border-color: var(--border-hi); }
+    .api-save-btn {
+      background: rgba(124,92,252,0.2); border: 1px solid var(--border-hi);
+      border-radius: 1rem; padding: 0.4rem 0.8rem; font-size: 0.68rem;
+      color: var(--accent-hi); cursor: pointer; white-space: nowrap;
+    }
+    .api-save-btn:hover { background: rgba(124,92,252,0.35); }
+    .api-status { font-size: 0.62rem; color: var(--text-faint); text-align: center; margin-bottom: 6px; }
+    .api-status.ok  { color: var(--green); }
+    .api-status.err { color: var(--red); }
+
+    footer {
+      font-size: 0.58rem;
+      text-align: center;
+      padding: 0.5rem 1rem;
+      color: var(--text-faint);
+      background: var(--bg-mid);
+      border-top: 1px solid var(--border);
+      flex-shrink: 0;
+      line-height: 1.7;
+    }
+    footer span { color: #4a4870; }
+
+    .toast {
+      position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%);
+      background: #2a1a1a; border: 1px solid var(--red); color: #ffaaaa;
+      padding: 0.5rem 1.2rem; border-radius: 2rem; font-size: 0.75rem;
+      z-index: 999; animation: fadeUp 0.2s ease; pointer-events: none;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     SPLASH SCREEN
+═══════════════════════════════════════════ -->
+<div id="splashScreen">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <div class="splash-inner">
+    <div class="splash-logo">🌟</div>
+    <div class="splash-title">LUMINA AI</div>
+    <div class="splash-tagline">Your local AI companion &mdash; intelligent, private, free</div>
+
+    <div class="splash-features">
+      <div class="feat-chip">🧠 Real LLM</div>
+      <div class="feat-chip">🔒 100% Local</div>
+      <div class="feat-chip">💬 Memory</div>
+      <div class="feat-chip">🖼️ Images</div>
+      <div class="feat-chip">🎙️ Voice</div>
+    </div>
+
+    <button class="splash-enter-btn" id="splashEnterBtn">Launch Lumina</button>
+    <div class="splash-loader" id="splashLoader">
+      <div class="splash-loader-bar" id="splashLoaderBar"></div>
+    </div>
+
+    <div class="splash-credit">
+      <strong>LUMINA AI</strong> &nbsp;&mdash;&nbsp; Designed &amp; Developed by <strong>Mayank Swaraj</strong><br>
+      &copy; 2024&ndash;2025 Mayank Swaraj &nbsp;|&nbsp; Mayank Creations<br>
+      All rights reserved. Unauthorized reproduction prohibited.
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════ -->
+<div class="app" id="mainApp">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="avatar-wrap">
+      <span class="avatar-emoji" id="avatarEmoji">🌟</span>
+      <div class="avatar-dot" id="avatarDot"></div>
+    </div>
+    <div class="header-info">
+      <div class="lumina-name"><span>LUMINA</span> AI</div>
+      <div class="lumina-sub" id="avatarMood">Your intelligent companion &mdash; ask me anything</div>
+    </div>
+    <select class="model-badge" id="modelSelect" title="Select local model">
+      <option value="llama3">llama3</option>
+      <option value="llama3.2">llama3.2</option>
+      <option value="mistral">mistral</option>
+      <option value="deepseek-r1">deepseek-r1</option>
+      <option value="deepseek-coder">deepseek-coder</option>
+      <option value="gemma3">gemma3</option>
+      <option value="phi3">phi3</option>
+      <option value="qwen2.5">qwen2.5</option>
+      <option value="codellama">codellama</option>
+    </select>
+  </div>
+
+  <!-- CHAT -->
+  <div class="chat" id="chatMessages">
+    <div class="msg ai">
+      <div class="bubble ai-bubble">&#10024; Hi, I'm Lumina &mdash; powered by your local Ollama model. I run 100% on your machine, no internet or API key needed. Select a model above, make sure Ollama is running, and ask me anything!</div>
+      <div class="ts">just now</div>
+    </div>
+  </div>
+
+  <!-- INPUT -->
+  <div class="input-panel">
+    <div class="api-bar">
+      <input class="api-input" id="ollamaUrl" value="http://localhost:11434" placeholder="Ollama URL">
+      <button class="api-save-btn" id="checkOllamaBtn">Check</button>
+    </div>
+    <div class="api-status" id="apiStatus">&#9889; Click Check to verify Ollama is running locally</div>
+
+    <div class="input-row">
+      <div class="input-wrap">
+        <textarea id="chatInput" placeholder="Message Lumina..." rows="1"></textarea>
+        <button class="icon-btn" id="attachBtn" title="Share image">&#128206;</button>
+        <input type="file" id="imageUpload" accept="image/*" style="display:none">
+      </div>
+      <button class="send-btn" id="sendBtn" title="Send">&#10148;</button>
+    </div>
+
+    <div class="action-bar">
+      <button class="act-btn" id="voiceBtn">&#127897;&#65039; Voice input</button>
+      <button class="act-btn" id="clearBtn">&#128465;&#65039; Clear chat</button>
+    </div>
+  </div>
+
+  <footer>
+    LUMINA AI &nbsp;&mdash;&nbsp; Powered by Ollama (Local LLM)<br>
+    <span>&copy; 2024&ndash;2025 Mayank Swaraj &nbsp;|&nbsp; Mayank Creations &nbsp;|&nbsp; All Rights Reserved</span>
+  </footer>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  LUMINA AI
+//  Author    : Mayank Swaraj
+//  Copyright : © 2024-2025 Mayank Swaraj / Mayank Creations
+//  All rights reserved. Unauthorised use prohibited.
+//  Backend   : Ollama (local LLM — free, offline)
+// ═══════════════════════════════════════════════════════
+
+/* ── SPLASH ── */
+var splashScreen   = document.getElementById('splashScreen');
+var mainApp        = document.getElementById('mainApp');
+var splashEnterBtn = document.getElementById('splashEnterBtn');
+var splashLoader   = document.getElementById('splashLoader');
+var splashLoaderBar= document.getElementById('splashLoaderBar');
+
+splashEnterBtn.addEventListener('click', function() {
+  splashEnterBtn.disabled = true;
+  splashEnterBtn.textContent = 'Loading...';
+  splashLoader.style.display = 'block';
+
+  var pct = 0;
+  var interval = setInterval(function() {
+    pct += Math.random() * 28 + 10;
+    if (pct > 100) pct = 100;
+    splashLoaderBar.style.width = pct + '%';
+    if (pct >= 100) {
+      clearInterval(interval);
+      setTimeout(function() {
+        splashScreen.classList.add('hide');
+        mainApp.classList.add('visible');
+        document.body.style.overflow = '';
+        chatInput.focus();
+        checkOllama();
+      }, 300);
+    }
+  }, 120);
+});
+
+/* ── MAIN APP ELEMENTS ── */
+var chatEl       = document.getElementById('chatMessages');
+var chatInput    = document.getElementById('chatInput');
+var sendBtn      = document.getElementById('sendBtn');
+var attachBtn    = document.getElementById('attachBtn');
+var imageUpload  = document.getElementById('imageUpload');
+var voiceBtn     = document.getElementById('voiceBtn');
+var clearBtn     = document.getElementById('clearBtn');
+var avatarEmoji  = document.getElementById('avatarEmoji');
+var avatarDot    = document.getElementById('avatarDot');
+var avatarMood   = document.getElementById('avatarMood');
+var modelSelect  = document.getElementById('modelSelect');
+var ollamaUrlEl  = document.getElementById('ollamaUrl');
+var checkBtn     = document.getElementById('checkOllamaBtn');
+var apiStatus    = document.getElementById('apiStatus');
+
+var conversationHistory = [];
+var isLoading = false;
+var recognition = null;
+var isListening = false;
+var pendingImageBase64 = null;
+
+var SYSTEM_PROMPT = 'You are Lumina, a warm, intelligent, and helpful AI assistant built by Mayank Swaraj. Give real, substantive, accurate answers. Be conversational and appropriately concise unless the user asks for detail. Remember the full conversation context.';
+
+/* ── OLLAMA STATUS CHECK ── */
+checkBtn.addEventListener('click', function() { checkOllama(); });
+
+function getOllamaBase() {
+  return (ollamaUrlEl.value.trim() || 'http://localhost:11434').replace(/\/$/, '');
+}
+
+function checkOllama() {
+  setStatus('', '⏳ Checking Ollama...');
+  fetch(getOllamaBase() + '/api/tags')
+    .then(function(res) {
+      if (!res.ok) throw new Error('status ' + res.status);
+      return res.json();
+    })
+    .then(function(data) {
+      var models = data.models || [];
+      if (models.length === 0) {
+        setStatus('err', '⚠️ Ollama running but no models found. Run: ollama pull llama3');
+        return;
+      }
+      var names = models.map(function(m) { return m.name; });
+      modelSelect.innerHTML = '';
+      names.forEach(function(n) {
+        var opt = document.createElement('option');
+        opt.value = n; opt.textContent = n;
+        modelSelect.appendChild(opt);
+      });
+      setStatus('ok', '✅ Connected — ' + names.length + ' model(s): ' + names.slice(0,3).join(', ') + (names.length > 3 ? '...' : ''));
+    })
+    .catch(function() {
+      setStatus('err', '❌ Ollama not reachable. Start it with: ollama serve');
+    });
+}
+
+function setStatus(type, msg) {
+  apiStatus.textContent = msg;
+  apiStatus.className = 'api-status' + (type ? ' ' + type : '');
+}
+
+/* ── CALL OLLAMA ── */
+async function callOllama(messages) {
+  var model = modelSelect.value || 'llama3';
+  var fullMessages = [{ role: 'system', content: SYSTEM_PROMPT }].concat(messages);
+  var res = await fetch(getOllamaBase() + '/api/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model: model, messages: fullMessages, stream: false })
+  });
+  if (!res.ok) {
+    var t = await res.text().catch(function(){ return ''; });
+    try { var j = JSON.parse(t); throw new Error(j.error || 'Ollama error ' + res.status); }
+    catch(e) { throw new Error('Ollama error ' + res.status); }
+  }
+  var data = await res.json();
+  if (data.message && data.message.content) return data.message.content;
+  throw new Error('Unexpected response from Ollama');
+}
+
+/* ── SEND MESSAGE ── */
+async function sendMessage(text, imageBase64) {
+  if (isLoading) return;
+  text = text ? text.trim() : '';
+  if (!text && !imageBase64) return;
+
+  isLoading = true;
+  sendBtn.disabled = true;
+  setThinking(true);
+
+  if (imageBase64) {
+    var imgText = text || 'Describe this image in detail.';
+    conversationHistory.push({ role: 'user', content: imgText, images: [imageBase64] });
+    addMsg('user', null, imageBase64, text);
+  } else {
+    conversationHistory.push({ role: 'user', content: text });
+    addMsg('user', text);
+  }
+
+  chatInput.value = '';
+  autoResize();
+  pendingImageBase64 = null;
+  attachBtn.textContent = '📎';
+  chatInput.placeholder = 'Message Lumina...';
+
+  var thinkId = showThinking();
+  try {
+    var reply = await callOllama(conversationHistory);
+    removeThinking(thinkId);
+    addMsg('ai', reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+    if (conversationHistory.length > 40) conversationHistory = conversationHistory.slice(-38);
+    setThinking(false);
+  } catch(err) {
+    removeThinking(thinkId);
+    setThinking(false);
+    var msg = err.message || '';
+    if (msg.indexOf('Failed to fetch') !== -1 || msg.indexOf('NetworkError') !== -1) {
+      showToast('Cannot reach Ollama — run: ollama serve');
+    } else if (msg.indexOf('not found') !== -1) {
+      showToast('Model not installed — run: ollama pull ' + modelSelect.value);
+    } else {
+      showToast('Error: ' + msg);
+    }
+    conversationHistory.pop();
+  }
+  isLoading = false;
+  sendBtn.disabled = false;
+}
+
+/* ── UI HELPERS ── */
+function addMsg(role, text, imageBase64, caption) {
+  var wrap = document.createElement('div');
+  wrap.classList.add('msg', role);
+  var bubble = document.createElement('div');
+  bubble.classList.add('bubble', role === 'user' ? 'user-bubble' : 'ai-bubble');
+  if (imageBase64) {
+    var img = document.createElement('img');
+    img.src = 'data:image/jpeg;base64,' + imageBase64;
+    img.classList.add('img-preview');
+    bubble.appendChild(img);
+    if (caption) {
+      var cap = document.createElement('div');
+      cap.style.marginTop = '6px'; cap.style.fontSize = '0.85rem';
+      cap.textContent = caption; bubble.appendChild(cap);
+    }
+  } else { bubble.textContent = text; }
+  var ts = document.createElement('div');
+  ts.classList.add('ts');
+  ts.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  wrap.appendChild(bubble); wrap.appendChild(ts);
+  chatEl.appendChild(wrap);
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+
+function showThinking() {
+  var id = 'think_' + Date.now();
+  var wrap = document.createElement('div');
+  wrap.classList.add('msg', 'ai'); wrap.id = id;
+  var bubble = document.createElement('div');
+  bubble.classList.add('bubble', 'ai-bubble', 'thinking-bubble');
+  bubble.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  wrap.appendChild(bubble); chatEl.appendChild(wrap);
+  chatEl.scrollTop = chatEl.scrollHeight;
+  return id;
+}
+function removeThinking(id) { var el = document.getElementById(id); if (el) el.remove(); }
+
+function setThinking(on) {
+  if (on) {
+    avatarDot.classList.add('thinking');
+    avatarMood.textContent = (modelSelect.value || 'model') + ' is thinking...';
+    avatarEmoji.textContent = '💭';
+  } else {
+    avatarDot.classList.remove('thinking');
+    avatarMood.textContent = 'Your intelligent companion — ask me anything';
+    avatarEmoji.textContent = '🌟';
+  }
+}
+
+function showToast(msg) {
+  var e = document.querySelector('.toast'); if (e) e.remove();
+  var t = document.createElement('div'); t.classList.add('toast'); t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function() { if (t.parentNode) t.remove(); }, 4000);
+}
+
+/* ── AUTO-RESIZE TEXTAREA ── */
+function autoResize() {
+  chatInput.style.height = 'auto';
+  chatInput.style.height = Math.min(chatInput.scrollHeight, 120) + 'px';
+}
+chatInput.addEventListener('input', autoResize);
+
+/* ── SEND HANDLERS ── */
+sendBtn.addEventListener('click', function() { sendMessage(chatInput.value, pendingImageBase64); });
+chatInput.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(chatInput.value, pendingImageBase64); }
+});
+
+/* ── IMAGE UPLOAD ── */
+attachBtn.addEventListener('click', function() { imageUpload.click(); });
+imageUpload.addEventListener('change', function(e) {
+  var file = e.target.files[0];
+  if (!file || !file.type.startsWith('image/')) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    pendingImageBase64 = ev.target.result.split(',')[1];
+    attachBtn.textContent = '🖼️';
+    attachBtn.title = 'Image ready — click send';
+    chatInput.placeholder = 'Add a message about the image (optional)...';
+    chatInput.focus();
+  };
+  reader.readAsDataURL(file);
+  imageUpload.value = '';
+});
+
+/* ── VOICE INPUT ── */
+voiceBtn.addEventListener('click', function() {
+  if (isListening) { stopListening(); return; }
+  if (!('webkitSpeechRecognition' in window) && !('SpeechRecognition' in window)) {
+    showToast('Voice not supported — use Chrome or Edge'); return;
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  recognition = new SR();
+  recognition.continuous = false; recognition.interimResults = false; recognition.lang = 'en-US';
+  recognition.onresult = function(ev) {
+    var t = ev.results[0][0].transcript;
+    chatInput.value = t; autoResize(); stopListening(); sendMessage(t, pendingImageBase64);
+  };
+  recognition.onerror = function() { stopListening(); };
+  recognition.onend = function() { stopListening(); };
+  isListening = true; recognition.start();
+  voiceBtn.classList.add('active'); voiceBtn.textContent = '🔴 Listening...';
+});
+function stopListening() {
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+  isListening = false; voiceBtn.classList.remove('active'); voiceBtn.textContent = '🎙️ Voice input';
+}
+
+/* ── CLEAR CHAT ── */
+clearBtn.addEventListener('click', function() {
+  conversationHistory = []; pendingImageBase64 = null;
+  attachBtn.textContent = '📎'; chatInput.placeholder = 'Message Lumina...';
+  chatEl.innerHTML = '';
+  addMsg('ai', '🌟 Chat cleared. Starting fresh — what would you like to talk about?');
+});
+</script>
+</body>
+</html>
